@@ -110,6 +110,8 @@ def transform(text: str, *, home: bool, version: str, missing: set[str]) -> str:
     text = re.sub(r"londoncomedygroup@gmail\.com", hold, text)
     # The prize photo really is Brendan under a "Brendan Comedy Group" sign.
     text = re.sub(r"<img[^>]*brendan-comedy-group\.jpg[^>]*>", hold, text)
+    # So the prize page's welcome lines above it keep Brendan's name too.
+    text = re.sub(r"(?:the secret|Champion of the) Brendan Comedy Group", hold, text)
 
     text = SWAP_RE.sub(lambda m: SWAPS[m.group(0)], text)
     # Brendan's face replaces the London logo: small in the header, bigger for sharing.
