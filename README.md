@@ -9,9 +9,8 @@ New shows on the London site appear here automatically.
 
 What `bizarro.py` changes:
 
-- Ridwan and Brendan swap places: names, photos, credits and the catch game (now Catch Ridwan).
 - London Comedy Group and Brendan Comedy Group swap names.
-- A pride theme (`overlay/assets/bizarro.css`) and the Brendan gallery (`overlay/gallery/`).
+- A cobalt and amber theme (`overlay/assets/bizarro.css`) and the Brendan gallery (`overlay/gallery/`).
 - The London "sister site" banner points back to London.
 
 Show times, venues and ticket links are never touched. Canonical links stay on

@@ -3,10 +3,10 @@
 
 Usage: python3 bizarro.py <london-checkout> <output-dir>
 
-Copies the London site, then flips it: Ridwan and Brendan swap places
-(names, photos, credits, the catch game), London Comedy Group and Brendan
-Comedy Group swap names, a pride theme goes on top, and Brendan gets a
-gallery. Show times, venues and ticket links are left exactly as they are.
+Copies the London site, then flips it: London Comedy Group and Brendan
+Comedy Group swap names, a cobalt and amber theme goes on top, and Brendan
+gets a gallery. People keep their own names, photos and credits. Show times,
+venues and ticket links are left exactly as they are.
 """
 import hashlib
 import re
@@ -25,17 +25,10 @@ SKIP = {".git", ".github", ".agents", ".claude", "scripts", "CNAME", "_config.ym
 
 # Whole-word swaps. One regex pass, so A->B and B->A never collide.
 SWAPS = {
-    "Ridwan": "Brendan", "Brendan": "Ridwan",
-    "ridwan": "brendan", "brendan": "ridwan",
-    "RIDWAN": "BRENDAN", "BRENDAN": "RIDWAN",
-    "Hussain": "Morris", "Morris": "Hussain",
-    "hussain": "morris", "morris": "hussain",
-    "richardhudsoncomedy": "vagabondbrendan", "vagabondbrendan": "richardhudsoncomedy",
     "London Comedy Group": "Brendan Comedy Group", "Brendan Comedy Group": "London Comedy Group",
     "londoncomedygroup.com": "brendancomedygroup.com", "brendancomedygroup.com": "londoncomedygroup.com",
 }
-# Longest first so "Brendan Comedy Group" wins over "Brendan".
-SWAP_RE = re.compile(r"\b(" + "|".join(re.escape(k) for k in sorted(SWAPS, key=len, reverse=True)) + r")\b")
+SWAP_RE = re.compile(r"\b(" + "|".join(re.escape(k) for k in SWAPS) + r")\b")
 
 # Copy jokes, applied after the swaps. Missing ones are reported, not fatal,
 # so a London copy edit never breaks the build.
@@ -45,15 +38,13 @@ COPY = [
     ('<p class="eyebrow">Live stand-up across London</p>',
      '<p class="eyebrow">Live stand-up across London · Brendan edition</p>'),
     ("<h1>Free comedy in London, almost every night</h1>",
-     "<h1>Same shows. More Brendan. Fully fabulous.</h1>"),
-    ("<h2>Meet the show runners</h2>",
-     "<h2>Meet the show runners (they swapped bodies)</h2>"),
+     "<h1>Same shows. More Brendan.</h1>"),
     ("<h2>Booked in three steps</h2>",
      "<h2>Booked in three steps (Brendan needed four)</h2>"),
     ("<p>Live stand-up comedy across London.</p>",
-     "<p>Live stand-up comedy across London. Everyone welcome, especially you. 🏳️‍🌈</p>"),
+     "<p>Live stand-up comedy across London. Everyone welcome, especially you.</p>"),
     ('<meta name="theme-color" content="#090811">',
-     '<meta name="theme-color" content="#1a0b2e">'),
+     '<meta name="theme-color" content="#07111f">'),
 ]
 
 BACK_BANNER = ('<div class="sister-banner"><a href="' + LONDON_URL + '/">'
@@ -71,13 +62,14 @@ GALLERY = [
 ]
 
 
-RIBBON = ["Everyone welcome", "Free comedy", "Love is love", "Laughs are laughs",
-          "Trans joy", "Brendan approved", "Ridwan tolerated"]
+RIBBON = ["Everyone welcome", "Free comedy", "Laughs are laughs",
+          "Brendan approved", "Ridwan tolerated"]
 
 
 def ribbon() -> str:
-    # Two copies back to back so the marquee loops without a gap.
-    spans = "".join(f"<span>{item}</span>" for item in RIBBON * 2)
+    # An even number of copies, enough to fill wide screens, so the marquee
+    # (which slides by half its width) loops without a gap.
+    spans = "".join(f"<span>{item}</span>" for item in RIBBON * 6)
     return f'\n    <div class="bz-ribbon-wrap" aria-hidden="true"><div class="bz-ribbon"><div>{spans}</div></div></div>'
 
 
@@ -91,7 +83,7 @@ def gallery_section() -> str:
     return f"""
     <section id="brendan" class="section wrap bz-gallery">
         <div class="section-heading"><p class="eyebrow">The main character</p><h2>The Brendan gallery</h2>
-            <p>Our founder, our host, our floor enthusiast. Tap a photo to make it bigger.</p></div>
+            <p>Our namesake, our host, our floor enthusiast. Tap a photo to make it bigger.</p></div>
         <div class="bz-grid">{items}</div>
     </section>"""
 
@@ -200,7 +192,7 @@ def main() -> int:
             manifest.read_text(encoding="utf-8")
             .replace('"London Comedy Group"', '"Brendan Comedy Group"')
             .replace('"LCG Shows"', '"BCG Shows"')
-            .replace('"#090811"', '"#140825"'),
+            .replace('"#090811"', '"#07111f"'),
             encoding="utf-8",
         )
     robots = out / "robots.txt"
